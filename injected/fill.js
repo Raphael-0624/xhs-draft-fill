@@ -281,9 +281,20 @@
     return { ok: false, reason: 'body_all_strategies_failed' };
   }
 
+  // ── 图片分批传入（避免一次性传十几 MB base64）──
+  window.__rbdAddImage = function (img) {
+    if (!Array.isArray(window.__rbdImages)) window.__rbdImages = [];
+    window.__rbdImages.push(img);
+    return window.__rbdImages.length;
+  };
+
   // ── 主入口 ──
   window.__rbdFill = async function (payload) {
-    log('__rbdFill called', { title: payload.title, bodyLen: (payload.finalBody||'').length, imgs: payload.images?.length });
+    const images = (payload.images && payload.images.length)
+      ? payload.images
+      : (window.__rbdImages || []);
+    window.__rbdImages = [];
+    log('__rbdFill called', { title: payload.title, bodyLen: (payload.finalBody||'').length, imgs: images.length });
     const result = { ok: true, steps: {} };
 
     result.steps.tab = await step1_ensureImagePostTab();
@@ -291,7 +302,7 @@
       return { ok: false, steps: result.steps, message: `tab(${result.steps.tab.reason})` };
     }
 
-    result.steps.images = await step2_uploadImages(payload.images || []);
+    result.steps.images = await step2_uploadImages(images);
     if (!result.steps.images.ok) {
       return { ok: false, steps: result.steps, message: `images(${result.steps.images.reason}: ${result.steps.images.detail || ''})` };
     }
@@ -304,7 +315,7 @@
       result.ok = false;
       result.message = '失败步骤：' + failed.map((k) => `${k}(${result.steps[k].reason})`).join(', ');
     } else {
-      result.message = `✅ 标题${payload.title.length}字 · 正文${(payload.finalBody||'').length}字 (${result.steps.body.method}) · 图片${payload.images?.length||0}张`;
+      result.message = `✅ 标题${payload.title.length}字 · 正文${(payload.finalBody||'').length}字 (${result.steps.body.method}) · 图片${images.length}张`;
     }
     log('__rbdFill done:', result.message);
     return result;

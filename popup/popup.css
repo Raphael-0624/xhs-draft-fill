@@ -80,11 +80,28 @@ header h1 {
   background: #fff7f6;
 }
 
+.folder-item.disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.folder-item.disabled:hover {
+  border-color: #eee;
+  background: #fff;
+}
+
+.item-main {
+  min-width: 0;
+  flex: 1;
+}
+
 .folder-name {
   font-weight: 500;
-  font-family: ui-monospace, Menlo, monospace;
   font-size: 12px;
   color: #333;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .folder-meta {
